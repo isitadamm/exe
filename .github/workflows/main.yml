@@ -13,26 +13,24 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Build with MSVC
+      - name: Set up MSVC
+        uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Build harness target
         shell: cmd
-        run: |
-          call "%VS170COMNTOOLS%\..\..\VC\Auxiliary\Build\vcvars64.bat"
+        run: cl /MT /O2 /EHsc MyEngineTest.cpp /link /OUT:MyEngineTest.exe
 
-          rem 1) Build harness target
-          cl /MT /O2 /EHsc MyEngineTest.cpp /link /OUT:MyEngineTest.exe
-          if errorlevel 1 exit /b 1
+      - name: Build extension DLL
+        shell: cmd
+        run: cl /LD /MT /O2 /EHsc extension.cpp /link /OUT:extension.dll
 
-          rem 2) Build extension DLL
-          cl /LD /MT /O2 /EHsc extension.cpp /link /OUT:extension.dll
-          if errorlevel 1 exit /b 1
+      - name: Compile resource script
+        shell: cmd
+        run: rc /fo extension.res extension.rc
 
-          rem 3) Compile resource script
-          rc /fo extension.res extension.rc
-          if errorlevel 1 exit /b 1
-
-          rem 4) Build host injector
-          cl /MT /O2 /EHsc /DUNICODE /D_UNICODE host.cpp extension.res /link /SUBSYSTEM:WINDOWS /OUT:Host.exe
-          if errorlevel 1 exit /b 1
+      - name: Build host injector
+        shell: cmd
+        run: cl /MT /O2 /EHsc /DUNICODE /D_UNICODE host.cpp extension.res /link /SUBSYSTEM:WINDOWS /OUT:Host.exe
 
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
