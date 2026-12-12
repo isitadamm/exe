@@ -12,26 +12,20 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v4
-
       - name: Set up MSVC
         uses: ilammy/msvc-dev-cmd@v1
-
       - name: Build harness target
         shell: cmd
         run: cl /MT /O2 /EHsc MyEngineTest.cpp /link /OUT:MyEngineTest.exe
-
       - name: Build extension DLL
         shell: cmd
         run: cl /LD /MT /O2 /EHsc extension.cpp /link /OUT:extension.dll
-
       - name: Compile resource script
         shell: cmd
         run: rc /fo extension.res extension.rc
-
       - name: Build host injector
         shell: cmd
         run: cl /MT /O2 /EHsc /DUNICODE /D_UNICODE host.cpp extension.res /link /SUBSYSTEM:WINDOWS /OUT:Host.exe
-
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
