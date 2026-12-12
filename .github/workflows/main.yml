@@ -1,0 +1,45 @@
+name: Build Windows EXE/DLL
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with MSVC
+        shell: cmd
+        run: |
+          call "%VS170COMNTOOLS%\..\..\VC\Auxiliary\Build\vcvars64.bat"
+
+          rem 1) Build harness target
+          cl /MT /O2 /EHsc MyEngineTest.cpp /link /OUT:MyEngineTest.exe
+          if errorlevel 1 exit /b 1
+
+          rem 2) Build extension DLL
+          cl /LD /MT /O2 /EHsc extension.cpp /link /OUT:extension.dll
+          if errorlevel 1 exit /b 1
+
+          rem 3) Compile resource script
+          rc /fo extension.res extension.rc
+          if errorlevel 1 exit /b 1
+
+          rem 4) Build host injector
+          cl /MT /O2 /EHsc /DUNICODE /D_UNICODE host.cpp extension.res /link /SUBSYSTEM:WINDOWS /OUT:Host.exe
+          if errorlevel 1 exit /b 1
+
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-build
+          path: |
+            MyEngineTest.exe
+            extension.dll
+            Host.exe
+          retention-days: 7
