@@ -78,6 +78,7 @@ int main() {
 #define WIN32_LEAN_AND_MEAN
 #include <Windows.h>
 #include <string>
+#pragma comment(lib, "user32.lib")
 
 struct lua_State;
 
@@ -210,6 +211,7 @@ BOOL WINAPI DllMain(HINSTANCE, DWORD reason, LPVOID) {
 #include <tlhelp32.h>
 #include <string>
 #include <vector>
+#pragma comment(lib, "user32.lib")
 
 #define IDR_EXTENSION_DLL 101
 

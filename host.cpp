@@ -3,6 +3,7 @@
 #include <tlhelp32.h>
 #include <string>
 #include <vector>
+#pragma comment(lib, "user32.lib")
 
 #define IDR_EXTENSION_DLL 101
 
